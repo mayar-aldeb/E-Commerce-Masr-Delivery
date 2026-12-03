@@ -13,7 +13,7 @@ public record PriceCeilingFilter(BigDecimal priceCeiling) implements RestaurantF
     public List<Restaurant> filterRestaurants(List<Restaurant> restaurants) {
         return restaurants.stream().
                 filter(restaurant ->{
-                   BigDecimal restaurantPriceCeiling= restaurant.getItems().values().stream().
+                   BigDecimal restaurantPriceCeiling= restaurant.getItems().stream().
                            map(MenuItem::getPrice).
                            max(BigDecimal::compareTo).
                            orElse(BigDecimal.valueOf(0));

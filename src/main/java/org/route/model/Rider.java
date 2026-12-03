@@ -1,5 +1,7 @@
 package org.route.model;
 
+import jakarta.persistence.*;
+import lombok.NoArgsConstructor;
 import org.route.enums.VehicleType;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,15 +11,20 @@ import java.util.List;
 
 @Getter
 @Setter
+@Entity
+@NoArgsConstructor
 public class Rider {
-    private static int count=0;
-    private int id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
     private String name;
     private VehicleType vehicleType;
     private String district;
     private boolean available;
     private int completedOrders;
+    @OneToOne
     private Order activeOrder;
+    @OneToMany(mappedBy = "rider")
     private final List<Order> completedDeliveries=new LinkedList<>();
 
 
@@ -27,7 +34,5 @@ public class Rider {
     }
 
 
-    public static int createId(){
-        return ++count;
-    }
+
 }

@@ -1,5 +1,6 @@
 package org.route.model.orderPromotion.promotionCondition;
 
+import jakarta.persistence.Entity;
 import lombok.Getter;
 import lombok.Setter;
 import org.route.exception.PromotionException;
@@ -10,7 +11,8 @@ import org.springframework.http.HttpStatus;
 
 @Setter
 @Getter
-public class FirstTimeCustomerCondition implements PromotionCondition{
+@Entity
+public class FirstTimeCustomerCondition extends PromotionCondition{
 
 
     @Override

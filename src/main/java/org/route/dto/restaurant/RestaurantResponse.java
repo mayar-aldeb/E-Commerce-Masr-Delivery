@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.route.model.Items.MenuItem;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 @Getter
@@ -20,6 +21,6 @@ public class RestaurantResponse {
     private double rate;
     private boolean open;
     private int completedOrders;
-    private Map<Integer, MenuItem>  items;
+    private List<MenuItemResponse>  items;
     private Set<String> cuisines;
 }

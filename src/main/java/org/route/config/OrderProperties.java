@@ -10,8 +10,9 @@ import java.math.BigDecimal;
 @Setter
 @ConfigurationProperties(prefix = "order")
 public class OrderProperties {
-    Integer deliveryFree;
-    BigDecimal deliveryBase;
-    BigDecimal deliveryFeePerKm;
-    BigDecimal serviceRate;
+    private BigDecimal discountRate;
+    private Integer deliveryFree;
+    private BigDecimal deliveryBase;
+    private BigDecimal deliveryFeePerKm;
+    private BigDecimal serviceRate;
 }

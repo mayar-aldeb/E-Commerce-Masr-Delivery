@@ -10,19 +10,19 @@ import java.util.Optional;
 
 @Repository
 public class PromotionRepository {
-   private final Map<String, Promotion> promotions=new HashMap<>();
-
-   public List<Promotion> findAll() {
-       return promotions.values().stream().toList();
-   }
-
-   public Optional<Promotion> getPromotion(String promotionId) {
-        return Optional.ofNullable(promotions.get(promotionId.toLowerCase()));
-   }
-
-   public void addPromotion(Promotion promotion) {
-       promotions.put(promotion.getPromotionCode().toLowerCase(),promotion);
-   }
-
+//   private final Map<String, Promotion> promotions=new HashMap<>();
+//
+//   public List<Promotion> findAll() {
+//       return promotions.values().stream().toList();
+//   }
+//
+//   public Optional<Promotion> getPromotion(String promotionId) {
+//        return Optional.ofNullable(promotions.get(promotionId.toLowerCase()));
+//   }
+//
+//   public void addPromotion(Promotion promotion) {
+//       promotions.put(promotion.getPromotionCode().toLowerCase(),promotion);
+//   }
+//
 
 }

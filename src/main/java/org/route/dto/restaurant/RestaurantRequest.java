@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.route.dto.customer.AddressRequest;
+import org.route.model.Address;
 
 @Getter
 @Setter
@@ -12,7 +14,7 @@ public class RestaurantRequest {
     @NotBlank
     private String name;
     @NotBlank(message = "you have to inter district.")
-    private String district;
+    private AddressRequest address;
     private double rate;
 
 }

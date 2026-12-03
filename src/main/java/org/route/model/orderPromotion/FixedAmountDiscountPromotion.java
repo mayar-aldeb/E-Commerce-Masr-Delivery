@@ -1,20 +1,19 @@
 package org.route.model.orderPromotion;
 
+import jakarta.persistence.Entity;
+import lombok.NoArgsConstructor;
 import org.route.model.Customer;
 import org.route.model.Order;
 import org.route.model.OrderInvoice;
 import org.route.model.orderPromotion.promotionCondition.PromotionCondition;
+import org.springframework.data.repository.cdi.Eager;
 
 import java.math.BigDecimal;
 import java.util.List;
-
+@Entity
+@NoArgsConstructor
 public class FixedAmountDiscountPromotion extends Promotion {
-    private final BigDecimal amount;
-
-    public FixedAmountDiscountPromotion(BigDecimal amount,String promotionCode,List<PromotionCondition> promotionCondition) {
-        this.amount = amount;
-        super(promotionCode,promotionCondition);
-    }
+    private BigDecimal amount;
 
     @Override
     public boolean applyPromotion(OrderInvoice invoice, Customer customer, Order order) {

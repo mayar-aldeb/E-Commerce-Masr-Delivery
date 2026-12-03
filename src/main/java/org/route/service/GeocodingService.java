@@ -1,6 +1,6 @@
 package org.route.service;
 
-import org.route.dto.Coordinates;
+import org.route.model.Coordinates;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;

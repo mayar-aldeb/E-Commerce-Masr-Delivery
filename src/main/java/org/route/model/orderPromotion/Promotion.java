@@ -2,7 +2,9 @@ package org.route.model.orderPromotion;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.route.exception.PromotionException;
 import org.route.model.Customer;
@@ -22,9 +24,15 @@ import java.util.List;
         @JsonSubTypes.Type(value = FreeDeliveryPromotion.class, name = "FreeDelivery"),
         @JsonSubTypes.Type(value = SubtotalDiscountPromotion.class, name = "SubtotalDiscount")
 })
+@NoArgsConstructor
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Promotion {
-    private List<PromotionCondition> condition;
+    @Id
     private String promotionCode;
+    @OneToMany(mappedBy = "promotion")
+    private List<PromotionCondition> condition;
+
 
     public Promotion(String promotionCode,List<PromotionCondition> condition) {
         this.promotionCode = promotionCode;

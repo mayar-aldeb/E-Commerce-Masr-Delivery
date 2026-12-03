@@ -5,6 +5,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 @Getter
@@ -17,6 +18,6 @@ public class MenuItemResponse {
     private String cuisine;
     private int preparationTime;
     private int stock;
-    private Map<Integer, MenuItemResponse> comboItems;
+    private List<MenuItemResponse> comboItems;
 
 }

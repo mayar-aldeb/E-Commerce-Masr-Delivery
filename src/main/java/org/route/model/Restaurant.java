@@ -1,7 +1,9 @@
 package org.route.model;
 
+import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.route.model.Items.MenuItem;
 
@@ -10,34 +12,33 @@ import java.util.*;
 
 @Getter
 @Setter
+@NoArgsConstructor
+@Entity
 public class Restaurant  {
-    private static int count=1;
-    private int id;
-    private int itemCount;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
     @NotBlank
     private String name;
     @NotBlank(message = "you have to inter district.")
-    private String district;
+    @OneToOne
+    private Address address;
     private double rate;
     private boolean open;
     private int completedOrders;
-    private Map<Integer,MenuItem> items=new LinkedHashMap<>();
-    private Set<String> cuisines=new HashSet<>();
+    @OneToMany(mappedBy = "restaurant")
+    private List<MenuItem> items=new ArrayList<>();
 
-    public Restaurant(String name, String district, double rate) {
+    public Restaurant(String name, Address address, double rate) {
         this.name = name;
-        this.district = district;
+        this.address = address;
         this.rate = rate;
         this.open = true;
-        this.id=createId();
-    }
 
-    public static int createId(){
-        return count++;
     }
 
     public void setItem(MenuItem item) {
-        this.items.put(item.getId(),item);
+        this.items.add(item);
     }
 
 

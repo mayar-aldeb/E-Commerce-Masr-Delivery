@@ -1,5 +1,7 @@
 package org.route.model.orderPromotion;
 
+import jakarta.persistence.Entity;
+import lombok.NoArgsConstructor;
 import org.route.model.Customer;
 import org.route.model.Order;
 import org.route.model.OrderInvoice;
@@ -7,17 +9,12 @@ import org.route.model.orderPromotion.promotionCondition.PromotionCondition;
 
 import java.math.BigDecimal;
 import java.util.List;
-
+@Entity
+@NoArgsConstructor
 public class SubtotalDiscountPromotion extends Promotion {
 
-    private final BigDecimal discountRate;
-    private final BigDecimal maximumDiscountCap;
-
-    public SubtotalDiscountPromotion(BigDecimal discountRate, BigDecimal maximumDiscountCap,String promotionCode,List<PromotionCondition> promotionCondition) {
-        super(promotionCode,promotionCondition);
-        this.discountRate = discountRate;
-        this.maximumDiscountCap = maximumDiscountCap;
-    }
+    private BigDecimal discountRate;
+    private BigDecimal maximumDiscountCap;
 
 
     @Override

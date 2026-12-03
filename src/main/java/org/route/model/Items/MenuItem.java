@@ -1,5 +1,6 @@
 package org.route.model.Items;
 
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -13,11 +14,16 @@ import java.util.Objects;
 @Getter
 @Setter
 @NoArgsConstructor
-public  abstract class MenuItem {
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED)
+public abstract class MenuItem {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private  int id;
     private String name;
     private BigDecimal price;
     private String cuisine;
+    @ManyToOne
     private Restaurant restaurant;
     private int preparationTime;
     private int stock;

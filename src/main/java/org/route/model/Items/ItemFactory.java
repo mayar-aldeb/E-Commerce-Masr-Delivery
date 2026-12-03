@@ -14,8 +14,6 @@ public class ItemFactory {
                 new Combo();
             case "standard"->
                 new StandardItem();
-            case "weighted"->
-                new WeightedItem();
             default -> throw new IllegalStateException("Unexpected value: " + menuItemRequest.getItemType());
         };
     }

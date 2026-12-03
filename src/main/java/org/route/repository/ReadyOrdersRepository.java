@@ -1,5 +1,8 @@
 package org.route.repository;
 
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+import org.route.enums.OrderStatus;
 import org.route.model.Order;
 import org.springframework.stereotype.Repository;
 
@@ -8,7 +11,9 @@ import java.util.PriorityQueue;
 import java.util.Queue;
 
 @Repository
+@RequiredArgsConstructor
 public class ReadyOrdersRepository {
+    private final OrderRepo orderRepo;
     private final Queue<Order> readyOrders=new PriorityQueue<>(Comparator.comparing(Order::getOrderPriority).
             thenComparing(Order::getPlacedAt));
 
@@ -26,6 +31,12 @@ public class ReadyOrdersRepository {
 
     public void addOrder(Order order) {
         readyOrders.add(order);
+    }
+
+    @PostConstruct
+    public void initializeQueue() {
+        orderRepo.findAllByOrderStatus(OrderStatus.READY)
+                .forEach(readyOrders::offer);
     }
 
 

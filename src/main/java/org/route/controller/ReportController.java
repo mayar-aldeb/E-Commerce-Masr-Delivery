@@ -9,6 +9,7 @@ import org.route.dto.restaurant.RestaurantResponse;
 import org.route.dto.rider.RiderResponse;
 import org.route.enums.OrderStatus;
 import org.route.service.AdminService;
+import org.route.service.RiderService;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -24,6 +25,7 @@ public class ReportController {
 //              Report Platform
 //    ========================================
     private final AdminService adminService;
+    private final RiderService riderService;
 
     //1.Total revenue for a given date range.
     @GetMapping("/TotalRevenue")
@@ -38,8 +40,8 @@ public class ReportController {
     }
 
     //3.Average order value per district.
-    @GetMapping("/ordersPerDistrict{district}")
-    public double calculateAverageOrder( @PathVariable String district) {
+    @GetMapping("/ordersPerDistrict")
+    public double calculateAverageOrder( @RequestParam String district) {
         return adminService.calculateAverageOrder(district);
     }
 
@@ -58,7 +60,7 @@ public class ReportController {
     //6.rider’s completed deliveries and	their average delivery duration.
     @GetMapping("/ridersDeliveries")
     public List<RiderResponse> displayRidersDeliveries() {
-        return  adminService.displayRidersDeliveries();
+        return   riderService.displayRiders();
     }
 
     //7.The most frequently ordered menu item across the whole org.route.platform.
@@ -68,7 +70,7 @@ public class ReportController {
     }
 
     //8.Customer’s full order history.
-    @GetMapping("/ordersOfCustomer{id}")
+    @GetMapping("/ordersOfCustomer/{id}")
     public OrdersOfCustomer displayOrdersOfCustomer(@PathVariable int id) {
         return adminService.displayOrdersOfCustomer(id);
     }

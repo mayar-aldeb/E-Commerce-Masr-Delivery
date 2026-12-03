@@ -9,9 +9,6 @@ import org.route.dto.restaurant.RestaurantResponse;
 import org.route.enums.OrderStatus;
 import org.route.exception.*;
 import lombok.RequiredArgsConstructor;
-import org.route.mapper.MenuItemMapper;
-import org.route.mapper.OrderMapper;
-import org.route.mapper.RestaurantMapper;
 import org.route.model.*;
 import org.route.model.restaurntFilterObserver.RestaurantFilterListener;
 import org.springframework.http.HttpStatus;
@@ -32,27 +29,24 @@ public class CustomerPlatform {
     private final OrderService orderService;
     private final CustomerService customerService;
     private final OrderInvoiceService invoiceService;
-    private final OrderRepository orderRepository;
-    private final OrderMapper orderMapper;
-    private final MenuItemMapper menuItemMapper;
-    private final RestaurantMapper restaurantMapper;
+
 
 
     public List<RestaurantResponse> browseRestaurants(List<RestaurantFilterListener> filters){
-        return restaurantService.browseRestaurants(filters).stream().map(restaurantMapper::toRestaurantResponse).toList();
+        return restaurantService.browseRestaurants(filters).stream().map(restaurantService::mapToRestaurantResponse).toList();
     }
 
     public List<RestaurantResponse> searchRestaurants( String search){
-        return restaurantService.searchRestaurants(search).stream().map(restaurantMapper::toRestaurantResponse).toList();
+        return restaurantService.searchRestaurants(search).stream().map(restaurantService::mapToRestaurantResponse).toList();
     }
 
     public void placeOrder(OrderRequest orderRequest){
-        Order order =orderMapper.toOrder(orderRequest);
+        Order order =orderService.mapToOrder(orderRequest);
         order.setRestaurant(restaurantService.findRestaurantById(orderRequest.getRestaurantId()));
         order.setCustomer(customerService.findCustomerById(orderRequest.getCustomerId()));
         if(order.getRestaurant().getItems().isEmpty())
             throw new OrderException(HttpStatus.BAD_REQUEST, "Restaurant has no items");
-        for(OrderItemRequest itemRequest :orderRequest.getOrderItems()){
+        for(OrderItemRequest itemRequest :orderRequest.getItems()){
             orderService.addItemToOrder(order, itemRequest.getItemId(), itemRequest.getQuantity());
         }
          orderService.placeOrder(order);
@@ -90,14 +84,14 @@ public class CustomerPlatform {
     public List<OrderResponse> displayOrdersHistory(int customerId){
         Comparator<Order> comparator=Comparator.comparing(Order::getPlacedAt).reversed();
         Customer customer=customerService.findCustomerById(customerId);
-        return orderRepository.findAll().stream().
-                filter(o->o.getCustomer().getId()==customer.getId()).
-                sorted(comparator).map(orderMapper::toOrderResponse).toList();
+        return orderService.findAllOrders().stream().
+                filter(o->o.getCustomer().getId().equals(customer.getId())).
+                sorted(comparator).map(orderService::toOrderResponse).toList();
     }
 
     public List<MenuItemResponse> viewMenuItems(int restaurantId){
         return restaurantService.findAllMenuItems(restaurantId).stream()
-                .map(menuItemMapper::toMenuItemResponse).toList();
+                .map(restaurantService::mapToMenuItemResponse).toList();
     }
 
 }

@@ -22,19 +22,19 @@ public class LogInController {
 
 
     //1.Customer.
-    @GetMapping("/customers{id}")
+    @GetMapping("/customers/{id}")
     public CustomerResponse findCustomerById(@PathVariable int id){
         return platform.displayCustomerById(id);
     }
 
     //2.Restaurant.
-    @GetMapping("/restaurants{id}")
+    @GetMapping("/restaurants/{id}")
     public RestaurantResponse getRestaurantById(@PathVariable int id){
         return platform.displayRestaurantById(id);
     }
 
     //3.Rider.
-    @GetMapping("/riders{id}")
+    @GetMapping("/riders/{id}")
     public RiderResponse displayRiders(@PathVariable int id){
         return platform.displayRiderById(id);
     }

@@ -8,21 +8,22 @@ import org.route.model.Items.OrderItem;
 import org.route.model.Order;
 import org.route.model.OrderInvoice;
 import org.route.model.orderPromotion.Promotion;
+import org.route.repository.OrderInvoiceRepo;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.route.repository.OrderInvoiceRepository;
-import org.route.repository.PromotionRepository;
+
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class OrderInvoiceService {
     private final OrderService orderService;
-    private final OrderInvoiceRepository invoiceRepository;
-    private final PromotionRepository promotionRepository;
-    private final OrderProperties  orderProperties;
+    private final OrderProperties orderProperties;
     private final DeliveryDistanceService  deliveryDistanceService;
+    private final OrderInvoiceRepo invoiceRepo;
+    private final PromotionService promotionService;
 
 
     public OrderInvoice createInvoice(Order order){
@@ -31,7 +32,7 @@ public class OrderInvoiceService {
 
     private void calculateSubTotal(Order order, OrderInvoice invoice){
         BigDecimal total =new BigDecimal("0");
-        for (OrderItem item:order.getItems().values()) {
+        for (OrderItem item:order.getItems()) {
             total = total.add(orderService.calculateSubTotal(item));
         }
         invoice.setSubTotal(total);
@@ -40,7 +41,7 @@ public class OrderInvoiceService {
     private void calculateDeliveryFee(OrderInvoice invoice,Customer customer,Order order){
         double distance;
         try {
-            distance=deliveryDistanceService.calculate(order.getRestaurant().getDistrict(),order.getDeliveryAddress().getDistrict());
+            distance=deliveryDistanceService.calculate(order.getRestaurant().getAddress().getCoordinates(),order.getDeliveryAddress().getCoordinates());
         }catch (RuntimeException e){
             throw new OrderException(HttpStatus.NOT_FOUND, e.getMessage());
         }
@@ -77,13 +78,13 @@ public class OrderInvoiceService {
     }
 
     public OrderInvoice findInvoiceById(Order order){
-        return invoiceRepository.findById(order).orElseThrow(()->new OrderException(HttpStatus.NOT_FOUND,"there is no invoice for this order."));
+        return invoiceRepo.findById(order.getId()).orElseThrow(()->new OrderException(HttpStatus.NOT_FOUND,"there is no invoice for this order."));
     }
 
     public void applyPromotion(OrderInvoice invoice, Customer customer, Order order,String promotionCode){
         if(promotionCode==null)
             return;
-        Promotion promotion=promotionRepository.getPromotion(promotionCode.toLowerCase()).orElseThrow(()->new OrderException(HttpStatus.NOT_FOUND,"invalid promotion code"));
+        Promotion promotion=promotionService.getPromotion(promotionCode.toLowerCase());
         if(applyPromotion(promotion,invoice,customer,order)){
             invoice.setPromotion(promotion);
         }
@@ -92,9 +93,13 @@ public class OrderInvoiceService {
     public void setInvoice(Order order,Customer customer,String promotionCode){
         OrderInvoice invoice=createInvoice(order);
         calculateInvoice(order,invoice,customer);
-        invoiceRepository.save(invoice);
+        invoiceRepo.save(invoice);
         applyPromotion(invoice,customer,order,promotionCode);
         order.setTotalPrice(calculateTotal(invoice));
+    }
+
+    public List<OrderInvoice> findAllInvoices(){
+        return invoiceRepo.findAll();
     }
 
 }

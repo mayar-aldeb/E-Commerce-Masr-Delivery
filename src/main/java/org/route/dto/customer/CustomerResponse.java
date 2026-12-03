@@ -16,6 +16,6 @@ public class CustomerResponse {
 
     private String name;
     private String phone;
-    private List<Address> addresses;
+    private List<AddressResponse> addresses;
     private BigDecimal balance;
 }

@@ -11,18 +11,18 @@ import java.util.Optional;
 
 @Repository
 public class OrderInvoiceRepository {
- private final Map<Order, OrderInvoice> invoices=new HashMap<>();
-
- public List<OrderInvoice> findAll() {
-     return invoices.values().stream().toList();
- }
-
- public Optional<OrderInvoice> findById(Order order) {
-     return Optional.ofNullable(invoices.get(order));
- }
-
-
- public void save(OrderInvoice orderInvoice) {
-     invoices.put(orderInvoice.getOrder(), orderInvoice);
- }
+// private final Map<Order, OrderInvoice> invoices=new HashMap<>();
+//
+// public List<OrderInvoice> findAll() {
+//     return invoices.values().stream().toList();
+// }
+//
+// public Optional<OrderInvoice> findById(Order order) {
+//     return Optional.ofNullable(invoices.get(order));
+// }
+//
+//
+// public void save(OrderInvoice orderInvoice) {
+//     invoices.put(orderInvoice.getOrder(), orderInvoice);
+// }
 }

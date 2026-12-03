@@ -10,17 +10,17 @@ import java.util.Optional;
 
 @Repository
 public class OrderRepository {
-   private final Map<Integer, Order> orders=new HashMap<>();
-
-   public List<Order> findAll() {
-       return orders.values().stream().toList();
-   }
-
-   public Optional<Order> findById(Integer id) {
-       return Optional.ofNullable(orders.get(id));
-   }
-
-   public void save(Order order) {
-       orders.put(order.getId(), order);
-   }
+//   private final Map<Integer, Order> orders=new HashMap<>();
+//
+//   public List<Order> findAll() {
+//       return orders.values().stream().toList();
+//   }
+//
+//   public Optional<Order> findById(Integer id) {
+//       return Optional.ofNullable(orders.get(id));
+//   }
+//
+//   public void save(Order order) {
+//       orders.put(order.getId(), order);
+//   }
 }

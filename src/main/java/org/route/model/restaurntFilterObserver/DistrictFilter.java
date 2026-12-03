@@ -9,7 +9,7 @@ public record DistrictFilter(String district) implements RestaurantFilterListene
     @Override
     public List<Restaurant> filterRestaurants(List<Restaurant> restaurants) {
         return restaurants.stream().
-                filter(restaurant -> restaurant.getDistrict().equals(district)).
+                filter(restaurant -> restaurant.getAddress().getDistrict().equals(district)).
                 toList();
     }
 }

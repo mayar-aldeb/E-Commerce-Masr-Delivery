@@ -8,13 +8,10 @@ import org.route.dto.restaurant.RestaurantRequest;
 import org.route.dto.restaurant.RestaurantResponse;
 
 import org.route.dto.rider.RiderRequest;
-import org.route.model.Rider;
+import org.route.dto.rider.RiderResponse;
 import org.route.model.orderPromotion.Promotion;
 import org.route.platform.AdminPlatform;
-import org.route.service.AdminService;
-import org.route.service.CustomerService;
-import org.route.service.RestaurantService;
-import org.route.service.RiderService;
+import org.route.service.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,6 +26,7 @@ public class AdminController {
     private final CustomerService customerService;
     private final AdminService adminService;
     private final AdminPlatform adminPlatform;
+    private final PromotionService promotionService;
 
     //1.Add restaurant.
     @PostMapping("/newRestaurant")
@@ -37,7 +35,7 @@ public class AdminController {
     }
 
     //2.Remove restaurant.
-    @DeleteMapping("/removeRestaurant{id}")
+    @DeleteMapping("/removeRestaurant/{id}")
     public void removeRestaurant(@PathVariable int id){
         restaurantService.deleteRestaurant(id);
     }
@@ -57,16 +55,16 @@ public class AdminController {
     //5.Create promotion.
     @PostMapping("/newPromotion")
     public void createPromotion(@RequestBody @Valid Promotion promotion){
-        adminService.addPromotion(promotion);
+        promotionService.savePromotion(promotion);
     }
 
     @GetMapping("/restaurants")
     public List<RestaurantResponse> displayRestaurants(){
-        return adminPlatform.displayRestaurant() ;
+        return adminPlatform.displayRestaurant();
     }
 
     @GetMapping("/riders")
-    public List<Rider> displayRiders(){
+    public List<RiderResponse> displayRiders(){
         return riderService.displayRiders();
     }
 
@@ -77,7 +75,7 @@ public class AdminController {
 
     @GetMapping("/promotions")
     public List<Promotion> displayPromotions(){
-        return adminService.getPromotions();
+        return promotionService.findAllPromotions();
     }
 
 

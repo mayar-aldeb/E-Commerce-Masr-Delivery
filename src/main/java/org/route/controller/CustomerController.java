@@ -33,7 +33,7 @@ public class CustomerController {
     }
 
     //3.Veiw Menu.
-    @GetMapping("/menuItems{restaurantId}")
+    @GetMapping("/menuItems/{restaurantId}")
     public List<MenuItemResponse> browseMenuItems(@PathVariable Integer restaurantId){
         return customerPlatform.viewMenuItems(restaurantId);
     }
@@ -45,25 +45,25 @@ public class CustomerController {
     }
 
     //5.Pay from wallet.
-    @PostMapping("/payOrder{orderId}")
+    @PostMapping("/payOrder/{orderId}")
     public void payOrder(@PathVariable int orderId){
         customerPlatform.payInvoice(orderId);
     }
 
     //6.Track order.
-    @GetMapping("/orderStatus{orderId}")
+    @GetMapping("/orderStatus/{orderId}")
     public orderStatusResponse orderStatus(@PathVariable int orderId){
         return customerPlatform.trackOrder(orderId);
     }
 
     //7.Cancel order.
-    @PostMapping("/cancelOrder{orderId}")
+    @PostMapping("/cancelOrder/{orderId}")
     public void cancelOrder(@PathVariable int orderId){
         customerPlatform.cancelOrder(orderId);
     }
 
     //8.Order history.
-    @GetMapping("/customerOrders{customerId}")
+    @GetMapping("/customerOrders/{customerId}")
     public List<OrderResponse> displayOrders(@PathVariable int customerId){
         return customerPlatform.displayOrdersHistory(customerId);
     }

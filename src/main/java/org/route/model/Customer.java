@@ -1,8 +1,10 @@
 package org.route.model;
 
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
+import lombok.NoArgsConstructor;
 import org.route.enums.CustomerLoyaltyTier;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,14 +16,18 @@ import java.util.List;
 
 @Getter
 @Setter
+@NoArgsConstructor
+@Entity
 public class Customer {
-    private static int count=0;
-    private int id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
     @NotBlank
     private String name;
     @Pattern(regexp = "01[0125]\\d{8}",message = "invalid phone number.")
     private String phone;
-    private final List<Address> addresses=new ArrayList<>();
+    @OneToMany
+    private List<Address> addresses=new ArrayList<>();
     @Positive
     private BigDecimal balance;
     private int completedOrders;
@@ -38,9 +44,6 @@ public class Customer {
         this.loyaltyTier=CustomerLoyaltyTier.BRONZE;
     }
 
-   public static int createCount(){
-        return ++count;
-    }
 
 
 }

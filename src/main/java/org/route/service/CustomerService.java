@@ -8,9 +8,9 @@ import lombok.RequiredArgsConstructor;
 import org.route.mapper.CustomerMapper;
 import org.route.model.Customer;
 import org.route.model.Order;
+import org.route.repository.CustomerRepo;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.route.repository.CustomerRepository;
 import org.route.validation.CustomerValidation;
 
 import java.math.BigDecimal;
@@ -20,8 +20,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CustomerService {
 
-    private final CustomerRepository customerRepository;
     private final CustomerMapper customerMapper;
+    private final GeocodingService geocodingService;
+    private final CustomerRepo customerRepo;
+
 
     public void updateLoyaltyTier(Customer customer){
         if(customer.getCompletedOrders()>30)
@@ -30,14 +32,32 @@ public class CustomerService {
             customer.setLoyaltyTier(CustomerLoyaltyTier.SILVER);
     }
 
+    public Customer mapToCustomer(CustomerRequest customerRequest){
+        try {
+            customerRequest.getAddress().setCoordinates(geocodingService.getCoordinates(customerRequest.getAddress().getDistrict()));
+
+        }catch (RuntimeException e){
+            throw new CustomerException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+
+        return customerMapper.toCustomer(customerRequest);
+    }
+
+    public CustomerResponse mapToCustomerResponse(Customer customer){
+        return customerMapper.toCustomerResponse(customer);
+    }
+
     public void addCustomer(CustomerRequest customerRequest){
-        Customer customer=customerMapper.toCustomer(customerRequest);
-        customer.setId(Customer.createCount());
-        customerRepository.save(customer);
+        Customer customer=mapToCustomer(customerRequest);
+        customerRepo.save(customer);
     }
 
     public List<CustomerResponse> findAllCustomers(){
-        return customerRepository.findAll().stream().map(customerMapper::toCustomerResponse).toList();
+        return customerRepo.findAll().stream().map(this::mapToCustomerResponse).toList();
+    }
+
+    public List<Customer> findAll(){
+        return customerRepo.findAll();
     }
 
     public void payFromWallet(Customer customer,BigDecimal invoiceBalance){
@@ -56,7 +76,7 @@ public class CustomerService {
     }
 
     public Customer findCustomerById(int customerId){
-        return customerRepository.findById(customerId).orElseThrow(()->new CustomerException(HttpStatus.NOT_FOUND,"Customer not found"));
+        return customerRepo.findById(customerId).orElseThrow(()->new CustomerException(HttpStatus.NOT_FOUND,"Customer not found"));
     }
 
 

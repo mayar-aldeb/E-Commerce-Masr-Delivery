@@ -5,8 +5,6 @@ import org.route.dto.restaurant.MenuItemRequest;
 import lombok.RequiredArgsConstructor;
 import org.route.exception.OrderException;
 import org.route.exception.RestaurantException;
-import org.route.mapper.MenuItemMapper;
-import org.route.mapper.OrderMapper;
 import org.route.model.*;
 import org.route.model.Items.Combo;
 import org.route.model.Items.MenuItem;
@@ -27,10 +25,8 @@ public class RestaurantPlatform {
     private final OrderService orderService;
     private final CustomerService customerService;
     private final OrderInvoiceService invoiceService;
-    private final OrderRepository orderRepository;
     private final ReadyOrdersRepository readyOrdersRepository;
-    private final OrderMapper orderMapper;
-    private final MenuItemMapper menuItemMapper;
+
 
 
     public void markOrderAsAccepted(int orderId){
@@ -72,8 +68,10 @@ public class RestaurantPlatform {
 
     public void addMenuItem(MenuItemRequest menuItemRequest){
         Restaurant restaurant=restaurantService.findRestaurantById(menuItemRequest.getRestaurantId());
-        MenuItem item=menuItemMapper.toEntity(menuItemRequest);
-        restaurantService.addItem(restaurant,item);
+        MenuItem item=restaurantService.mapToMenuItem(menuItemRequest);
+        item.setRestaurant(restaurant);
+        restaurant.setItem(item);
+
     }
 
     public void addComboItem(int restaurantId, int comboId,int itemId){
@@ -109,10 +107,10 @@ public class RestaurantPlatform {
 
     public List<OrderResponse> displayTodayOrders(int restaurantId){
         Restaurant restaurant=restaurantService.findRestaurantById(restaurantId);
-        return orderRepository.findAll().stream()
-                .filter(o->o.getRestaurant().getId()==restaurant.getId())
+        return orderService.findAllOrders().stream()
+                .filter(o->o.getRestaurant().getId().equals(restaurant.getId()))
                 .filter(o->o.getPlacedAt().toLocalDate().equals(LocalDate.now()))
-                .map(orderMapper::toOrderResponse).toList();
+                .map(orderService::toOrderResponse).toList();
     }
 
 

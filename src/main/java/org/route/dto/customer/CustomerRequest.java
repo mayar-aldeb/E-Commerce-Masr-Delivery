@@ -18,7 +18,7 @@ public class CustomerRequest {
     private String name;
     @Pattern(regexp = "01[0125]\\d{8}",message = "invalid phone number.")
     private String phone;
-    private Address address;
+    private AddressRequest address;
     @Positive
     private BigDecimal balance;
 }

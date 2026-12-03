@@ -19,19 +19,19 @@ public class RestaurantController {
     private final RestaurantPlatform restaurantPlatform;
 
     //1.Accept or reject pending order.
-    @PatchMapping("/acceptOrder{orderId}")
+    @PatchMapping("/acceptOrder/{orderId}")
     public void acceptOrder(@PathVariable int orderId){
         restaurantPlatform.markOrderAsAccepted(orderId);
     }
 
     //2.Mark an order preparing.
-    @PatchMapping("/prepareOrder{orderId}")
+    @PatchMapping("/prepareOrder/{orderId}")
     public void prepareOrder(@PathVariable int orderId){
         restaurantPlatform.markOrderAsPreparing(orderId);
     }
 
     //3.Mark an order ready.
-    @PatchMapping("/readyOrder{orderId}")
+    @PatchMapping("/readyOrder/{orderId}")
     public void readyOrder(@PathVariable int orderId){
         restaurantPlatform.markOrderAsReady(orderId);
     }
@@ -79,7 +79,7 @@ public class RestaurantController {
     }
 
     //11.View today’s orders and revenue.
-    @GetMapping("/newOrders{restaurantId}")
+    @GetMapping("/newOrders/{restaurantId}")
     public List<OrderResponse> newOrders(@PathVariable int restaurantId){
         return restaurantPlatform.displayTodayOrders(restaurantId);
     }
