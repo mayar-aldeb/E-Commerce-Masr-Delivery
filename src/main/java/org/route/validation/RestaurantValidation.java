@@ -15,7 +15,7 @@ public class RestaurantValidation {
 
     public static void isOpen(Restaurant restaurant) {
         if(!restaurant.isOpen())
-            throw new RestaurantException(HttpStatus.BAD_REQUEST,"Restaurant "+restaurant.getName()+" is closed.");
+            throw new RestaurantException(HttpStatus.BAD_REQUEST,"Restaurant "+restaurant.getUsername()+" is closed.");
     }
 
     public static void validateStock(MenuItem item,int quantity){

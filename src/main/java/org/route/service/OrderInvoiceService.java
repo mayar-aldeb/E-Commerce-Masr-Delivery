@@ -26,9 +26,7 @@ public class OrderInvoiceService {
     private final PromotionService promotionService;
 
 
-    public OrderInvoice createInvoice(Order order){
-        return new OrderInvoice(order);
-    }
+
 
     private void calculateSubTotal(Order order, OrderInvoice invoice){
         BigDecimal total =new BigDecimal("0");
@@ -74,7 +72,6 @@ public class OrderInvoiceService {
         calculateSubTotal(order,invoice);
         calculateDeliveryFee(invoice,customer,order);
         calculateServiceFee(invoice);
-
     }
 
     public OrderInvoice findInvoiceById(Order order){
@@ -91,11 +88,15 @@ public class OrderInvoiceService {
     }
 
     public void setInvoice(Order order,Customer customer,String promotionCode){
-        OrderInvoice invoice=createInvoice(order);
+        OrderInvoice invoice=new OrderInvoice(order);
         calculateInvoice(order,invoice,customer);
-        invoiceRepo.save(invoice);
         applyPromotion(invoice,customer,order,promotionCode);
+        saveInvoice(invoice);
         order.setTotalPrice(calculateTotal(invoice));
+    }
+
+    public void saveInvoice(OrderInvoice invoice){
+        invoiceRepo.save(invoice);
     }
 
     public List<OrderInvoice> findAllInvoices(){

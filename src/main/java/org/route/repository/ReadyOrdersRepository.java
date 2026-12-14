@@ -3,7 +3,14 @@ package org.route.repository;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.route.enums.OrderStatus;
+import org.route.enums.UserRole;
+import org.route.exception.OrderException;
+import org.route.exception.RiderException;
 import org.route.model.Order;
+import org.route.model.User;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Repository;
 
 import java.util.Comparator;
@@ -14,15 +21,12 @@ import java.util.Queue;
 @RequiredArgsConstructor
 public class ReadyOrdersRepository {
     private final OrderRepo orderRepo;
-    private final Queue<Order> readyOrders=new PriorityQueue<>(Comparator.comparing(Order::getOrderPriority).
-            thenComparing(Order::getPlacedAt));
-
-    public Queue<Order> findReadyOrders() {
-        return readyOrders;
-    }
+    private final Queue<Integer> readyOrders=new PriorityQueue<>();
 
     public Order peekReadyOrder() {
-        return readyOrders.peek();
+        if(readyOrders.isEmpty())
+            throw new RiderException(HttpStatus.NOT_FOUND,"no ready orders to deliver.");
+        return orderRepo.findById(readyOrders.peek()).orElseThrow(()->new OrderException(HttpStatus.NOT_FOUND,"Order not found."));
     }
     public void removeReadyOrder() {
         readyOrders.poll();
@@ -30,12 +34,12 @@ public class ReadyOrdersRepository {
 
 
     public void addOrder(Order order) {
-        readyOrders.add(order);
+        readyOrders.add(order.getId());
     }
 
     @PostConstruct
     public void initializeQueue() {
-        orderRepo.findAllByOrderStatus(OrderStatus.READY)
+        orderRepo.findReadyOrders()
                 .forEach(readyOrders::offer);
     }
 

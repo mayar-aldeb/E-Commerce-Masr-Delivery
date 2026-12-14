@@ -34,11 +34,6 @@ public abstract class Promotion {
     private List<PromotionCondition> condition;
 
 
-    public Promotion(String promotionCode,List<PromotionCondition> condition) {
-        this.promotionCode = promotionCode;
-        this.condition=condition;
-    }
-
     public void checkConditions(OrderInvoice invoice, Customer customer, Order order)throws PromotionException {
         condition.forEach(c->c.checkCondition(invoice,customer,order));
     }

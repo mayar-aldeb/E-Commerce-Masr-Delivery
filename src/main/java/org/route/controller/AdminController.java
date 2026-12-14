@@ -2,7 +2,8 @@ package org.route.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.route.dto.customer.CustomerRequest;
+import org.route.secuirty.dto.AuthResponse;
+import org.route.dto.UserRequest;
 import org.route.dto.customer.CustomerResponse;
 import org.route.dto.restaurant.RestaurantRequest;
 import org.route.dto.restaurant.RestaurantResponse;
@@ -10,8 +11,8 @@ import org.route.dto.restaurant.RestaurantResponse;
 import org.route.dto.rider.RiderRequest;
 import org.route.dto.rider.RiderResponse;
 import org.route.model.orderPromotion.Promotion;
-import org.route.platform.AdminPlatform;
 import org.route.service.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,18 +21,24 @@ import java.util.List;
 @RestController
 @RequestMapping("/admin")
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN')")
 public class AdminController {
     private final RestaurantService restaurantService;
     private final RiderService riderService;
     private final CustomerService customerService;
-    private final AdminService adminService;
-    private final AdminPlatform adminPlatform;
     private final PromotionService promotionService;
+    private final AdminService adminService;
+
+
+    @PostMapping("/newAdmin")
+    public AuthResponse newAdmin(@Valid @RequestBody UserRequest userRequest){
+        return adminService.createAdmin(userRequest);
+    }
 
     //1.Add restaurant.
     @PostMapping("/newRestaurant")
-    public void addRestaurant(@RequestBody @Valid RestaurantRequest restaurant){
-        restaurantService.createRestaurant(restaurant);
+    public AuthResponse addRestaurant(@RequestBody @Valid RestaurantRequest restaurant){
+        return restaurantService.createRestaurant(restaurant);
     }
 
     //2.Remove restaurant.
@@ -42,15 +49,10 @@ public class AdminController {
 
     //3.Add rider.
     @PostMapping("/addRider")
-    public void addRider(@RequestBody RiderRequest rider){
-        riderService.addRider(rider);
+    public AuthResponse addRider(@RequestBody RiderRequest rider){
+        return riderService.addRider(rider);
     }
 
-    //4.Add customer.
-    @PostMapping("/addCustomer")
-    public void addCustomer(@RequestBody @Valid CustomerRequest customer){
-        customerService.addCustomer(customer);
-    }
 
     //5.Create promotion.
     @PostMapping("/newPromotion")
@@ -60,7 +62,7 @@ public class AdminController {
 
     @GetMapping("/restaurants")
     public List<RestaurantResponse> displayRestaurants(){
-        return adminPlatform.displayRestaurant();
+        return restaurantService.displayRestaurantResponse();
     }
 
     @GetMapping("/riders")

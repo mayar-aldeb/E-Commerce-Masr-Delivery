@@ -11,10 +11,5 @@ import org.route.model.Coordinates;
 public class AddressRequest {
     private String district;
     private String details;
-    private Coordinates coordinates;
 
-    public AddressRequest(String district, String details) {
-        this.district = district;
-        this.details = details;
-    }
 }

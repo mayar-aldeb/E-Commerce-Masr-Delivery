@@ -1,19 +1,25 @@
 package org.route.service;
 
 
+import org.route.secuirty.dto.AuthResponse;
 import org.route.dto.OrdersOfCustomer;
 import org.route.dto.RestaurantRevenuesResponse;
+import org.route.dto.UserRequest;
 import org.route.dto.customer.CustomerResponse;
 import org.route.dto.restaurant.MenuItemResponse;
 import org.route.dto.restaurant.RestaurantResponse;
 import org.route.enums.OrderStatus;
 import lombok.RequiredArgsConstructor;
+import org.route.enums.UserRole;
+import org.route.exception.CustomerException;
 import org.route.exception.ReportException;
 import org.route.mapper.*;
 import org.route.model.*;
 import org.route.model.Items.MenuItem;
 import org.route.model.Items.OrderItem;
+import org.route.secuirty.service.AuthService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.route.repository.*;
 
@@ -27,13 +33,30 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class AdminService {
+public class AdminService  {
 
     private final OrderInvoiceService invoiceService;
     private final RestaurantService restaurantService;
     private final OrderService orderService;
     private final CustomerService customerService;
+    private final UserMapper userMapper;
+    private final UserRepo userRepo;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthService authService;
+    private final MenuItemService  menuItemService;
 
+
+
+    public AuthResponse createAdmin(UserRequest userRequest) {
+        if(userRepo.existsByEmailIgnoreCase(userRequest.getEmail())){
+            throw new CustomerException(HttpStatus.BAD_REQUEST, "Email already exists");
+        }
+        User user = userMapper.mapToUser(userRequest);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        user.setRole(UserRole.ADMIN);
+        userRepo.save(user);
+        return authService.register(user);
+    }
 
 
     public BigDecimal calculateTotalRevenue(LocalDate startDate, LocalDate endDate ){
@@ -54,7 +77,7 @@ public class AdminService {
     public RestaurantRevenuesResponse mapToRestaurantRevenuesResponse(Restaurant restaurant,BigDecimal totalRevenue){
         RestaurantRevenuesResponse response = new RestaurantRevenuesResponse();
         response.setRestaurantId(restaurant.getId());
-        response.setRestaurantName(restaurant.getName());
+        response.setRestaurantName(restaurant.getUsername());
         response.setRestaurantRevenues(totalRevenue);
         return  response;
     }
@@ -126,7 +149,7 @@ public class AdminService {
                 .max(Map.Entry.comparingByValue())
                 .map(Map.Entry::getKey)
                 .orElse(null);
-        return restaurantService.mapToMenuItemResponse(menuItem);
+        return menuItemService.mapToMenuItemResponse(menuItem);
     }
 
     public OrdersOfCustomer displayOrdersOfCustomer(int customerId){

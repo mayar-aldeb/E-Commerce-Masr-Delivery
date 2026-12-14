@@ -14,7 +14,6 @@ public class MenuItemRequest {
     private String name;
     private BigDecimal price;
     private String cuisine;
-    private int restaurantId;
     private int preparationTime;
     private int stock;
 

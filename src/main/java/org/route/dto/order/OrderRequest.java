@@ -13,10 +13,9 @@ import java.util.List;
 @NoArgsConstructor
 public class OrderRequest {
 
-    private int customerId;
     private int restaurantId;
     private AddressResponse deliveryAddress;
-    private List<OrderItemRequest> items;
+    private List<OrderItemRequest> itemsRequest;
     private String promotionCode;
 
 }

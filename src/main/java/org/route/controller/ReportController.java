@@ -10,6 +10,7 @@ import org.route.dto.rider.RiderResponse;
 import org.route.enums.OrderStatus;
 import org.route.service.AdminService;
 import org.route.service.RiderService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -20,6 +21,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/report")
+@PreAuthorize("hasRole('ADMIN')")
 public class ReportController {
 //    ========================================
 //              Report Platform

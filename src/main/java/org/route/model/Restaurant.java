@@ -14,28 +14,14 @@ import java.util.*;
 @Setter
 @NoArgsConstructor
 @Entity
-public class Restaurant  {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
-    @NotBlank
-    private String name;
-    @NotBlank(message = "you have to inter district.")
-    @OneToOne
+public class Restaurant extends User {
+    @OneToOne(cascade = CascadeType.ALL)
     private Address address;
     private double rate;
     private boolean open;
     private int completedOrders;
     @OneToMany(mappedBy = "restaurant")
     private List<MenuItem> items=new ArrayList<>();
-
-    public Restaurant(String name, Address address, double rate) {
-        this.name = name;
-        this.address = address;
-        this.rate = rate;
-        this.open = true;
-
-    }
 
     public void setItem(MenuItem item) {
         this.items.add(item);

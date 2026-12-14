@@ -1,42 +1,64 @@
 package org.route.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.route.dto.customer.CustomerResponse;
+import org.route.secuirty.dto.AuthResponse;
+import org.route.secuirty.dto.LoginRequest;
+import org.route.dto.customer.CustomerRequest;
+import org.route.dto.restaurant.MenuItemResponse;
 import org.route.dto.restaurant.RestaurantResponse;
-import org.route.dto.rider.RiderResponse;
-import org.route.platform.Platform;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.route.model.restaurntFilterObserver.RestaurantFilterListener;
+import org.route.secuirty.service.AuthService;
+import org.route.service.CustomerService;
+import org.route.service.RestaurantService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/main")
 @RequiredArgsConstructor
+@PreAuthorize("permitAll")
 public class LogInController {
 //     ========================================
 //               Masr Delivery Platform
 //     ========================================
 
-    private final Platform platform;
+    private final AuthService authService;
+    private final CustomerService customerService;
+    private final RestaurantService restaurantService;
 
 
-    //1.Customer.
-    @GetMapping("/customers/{id}")
-    public CustomerResponse findCustomerById(@PathVariable int id){
-        return platform.displayCustomerById(id);
+
+    //1.Login.
+    @GetMapping("/login")
+    public AuthResponse logIn(@RequestBody @Valid LoginRequest loginRequest) {
+        return authService.login(loginRequest);
     }
 
-    //2.Restaurant.
-    @GetMapping("/restaurants/{id}")
-    public RestaurantResponse getRestaurantById(@PathVariable int id){
-        return platform.displayRestaurantById(id);
+    //2.Registe.
+    @PostMapping("/register")
+    public AuthResponse addCustomer(@RequestBody @Valid CustomerRequest customer){
+        return customerService.addCustomer(customer);
     }
 
-    //3.Rider.
-    @GetMapping("/riders/{id}")
-    public RiderResponse displayRiders(@PathVariable int id){
-        return platform.displayRiderById(id);
+    //1.Browse restaurants.
+    @GetMapping("/restaurants")
+    public List<RestaurantResponse> browseRestaurants(@RequestBody List<RestaurantFilterListener> filters) {
+        return restaurantService.browseRestaurants(filters);
+    }
+
+    // 2.Search.
+    @GetMapping("/restaurantsSearch")
+    public List<RestaurantResponse> searchRestaurants(@RequestParam String search){
+        return restaurantService.searchRestaurants(search);
+    }
+
+    //3.Veiw Menu.
+    @GetMapping("/menuItems/{restaurantId}")
+    public List<MenuItemResponse> browseMenuItems(@PathVariable Integer restaurantId){
+        return restaurantService.viewMenuItems(restaurantId);
     }
 
 }
