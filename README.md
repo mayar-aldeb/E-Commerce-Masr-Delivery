@@ -2,7 +2,6 @@
 
 A food delivery backend built with **Java and Spring Boot**. It covers the full life of an order: customers browse restaurants and place orders, restaurants accept and prepare them, riders pick up and deliver, and admins manage the platform and read reports.
 
-> Status: work in progress. Spring Security with JWT is in place (BCrypt password hashing, role-based access for admin, customer, restaurant and rider), and data is stored in Oracle through Spring Data JPA. Automated tests are next. There is no admin account on a fresh database yet, so the admin and report endpoints cannot be used until one is seeded.
 
 ## Features
 
